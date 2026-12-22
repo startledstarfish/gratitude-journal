@@ -1,3 +1,10 @@
+// ===== SUPABASE CONNECTION =====
+// The publishable key is safe in a web page; your database rules protect the entries
+const db = window.supabase.createClient(
+  'https://fhakbebejdakzogleixl.supabase.co',
+  'sb_publishable_zc-kO__VvHkqkd0nXS9Hbw_JSpNfsXg'
+);
+
 // ===== 1. PAGE ELEMENTS =====
 const form = document.querySelector('#entry-form');
 const dateInput = document.querySelector('#date');
@@ -11,7 +18,9 @@ const listButton = document.querySelector('#list-button');
 const editButton = document.querySelector('#edit-button');
 
 // ===== 2. DATA AND SETTINGS =====
-let entries = JSON.parse(localStorage.getItem('entries')) || [];
+let entries = [];         // filled from Supabase after you sign in
+let loaded = false;       // true once your entries have arrived
+let currentUserId;        // who is signed in
 
 const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
 dateInput.value = today();
@@ -24,8 +33,32 @@ const PER_PAGE = 20; // entries per page in list view
 let page = 1;
 
 // ===== 3. FUNCTIONS =====
-function saveEntries() {
-  localStorage.setItem('entries', JSON.stringify(entries));
+// The database calls the date "entry_date"; the rest of the app calls it "date"
+const fromRow = row => ({ id: row.id, date: row.entry_date, text: row.text });
+
+async function loadEntries() {
+  const userId = currentUserId;
+  const all = [];
+  // Supabase returns up to 1000 rows at a time, so ask in chunks
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from('entries')
+      .select('id, entry_date, text')
+      .order('entry_date')
+      .order('created_at')
+      .order('id')
+      .range(from, from + 999);
+    if (error) {
+      alert(`Couldn't load your entries: ${error.message}`);
+      return;
+    }
+    all.push(...data.map(fromRow));
+    if (data.length < 1000) break;
+  }
+  if (userId !== currentUserId) return; // signed out while loading
+  entries = all;
+  loaded = true;
+  showEntries();
 }
 
 function createEntryItem(entry, label) {
@@ -37,10 +70,14 @@ function createEntryItem(entry, label) {
   deleteButton.textContent = 'x';
   deleteButton.className = 'delete';
   deleteButton.setAttribute('aria-label', 'Delete entry'); // for screen readers
-  deleteButton.addEventListener('click', () => {
+  deleteButton.addEventListener('click', async () => {
     if (!confirm('Delete this entry?')) return;
-    entries = entries.filter(other => other !== entry);
-    saveEntries();
+    const { error } = await db.from('entries').delete().eq('id', entry.id);
+    if (error) {
+      alert(`Couldn't delete: ${error.message}`);
+      return;
+    }
+    entries = entries.filter(other => other.id !== entry.id);
     showEntries();
   });
 
@@ -169,11 +206,26 @@ document.querySelector('#older').addEventListener('click', () => {
   showAllEntries();
 });
 
-form.addEventListener('submit', (event) => {
+let saving = false; // stops a double press saving twice
+
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  entries.push({ date: dateInput.value, text: textInput.value });
-  saveEntries();
-  selectedDate = dateInput.value;
+  if (saving) return;
+  saving = true;
+
+  const { data, error } = await db
+    .from('entries')
+    .insert({ entry_date: dateInput.value, text: textInput.value })
+    .select('id, entry_date, text')
+    .single();
+
+  saving = false;
+  if (error) {
+    alert(`Couldn't save: ${error.message}`); // your writing stays in the box
+    return;
+  }
+  entries.push(fromRow(data));
+  selectedDate = data.entry_date;
   shownMonth = new Date(selectedDate + 'T00:00');
   shownMonth.setDate(1);
   textInput.value = '';
@@ -214,7 +266,11 @@ function toISODate(value) {
   return check.toLocaleDateString('en-CA');
 }
 
-function importRows(rows, columns) {
+async function importRows(rows, columns) {
+  if (!loaded) {
+    alert('Your entries are still loading. Try again in a moment.');
+    return;
+  }
   const needed = [DATE_COLUMN, ...TEXT_COLUMNS];
   if (!needed.every(name => columns.includes(name))) {
     alert(`Column names don't match. Your file has: ${columns.join(', ')}`);
@@ -243,9 +299,17 @@ function importRows(rows, columns) {
   const message = `Import ${newEntries.length} entries? (${skipped} skipped)\n\nFirst one: ${formatDate(sample.date)}\n${sample.text}`;
   if (!confirm(message)) return;
 
-  entries.push(...newEntries);
-  saveEntries();
-  showEntries();
+  // Send to Supabase in batches of 500
+  for (let i = 0; i < newEntries.length; i += 500) {
+    const batch = newEntries.slice(i, i + 500)
+      .map(e => ({ entry_date: e.date, text: e.text }));
+    const { error } = await db.from('entries').insert(batch);
+    if (error) {
+      alert(`Import stopped: ${error.message}\nImport the file again to add the rest.`);
+      break;
+    }
+  }
+  await loadEntries();
 }
 
 document.querySelector('#csv-file').addEventListener('change', (event) => {
@@ -280,5 +344,41 @@ document.querySelector('#export-button').addEventListener('click', () => {
 });
 
 
+// ===== SIGN IN AND OUT =====
+const loginForm = document.querySelector('#login-form');
+const loginMessage = document.querySelector('#login-message');
+
+loginForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  loginMessage.textContent = 'Signing in...';
+  const { error } = await db.auth.signInWithPassword({
+    email: document.querySelector('#email').value,
+    password: document.querySelector('#password').value
+  });
+  loginMessage.textContent = error ? error.message : '';
+  if (!error) loginForm.reset();
+});
+
+document.querySelector('#sign-out-button').addEventListener('click', async () => {
+  const { error } = await db.auth.signOut({ scope: 'local' }); // this device only
+  if (error) alert(`Couldn't sign out: ${error.message}`);
+});
+
+function handleSession(session) {
+  const userId = session ? session.user.id : null;
+  document.querySelector('#login').hidden = Boolean(userId);
+  document.querySelector('#app').hidden = !userId;
+  if (userId === currentUserId) return; // nothing changed
+
+  currentUserId = userId;
+  entries = [];
+  loaded = false;
+  showEntries();
+  if (userId) loadEntries();
+}
+
 // ===== 5. START (keep this last) =====
-showEntries();
+// Runs when the page opens and whenever you sign in or out
+db.auth.onAuthStateChange((event, session) => {
+  setTimeout(() => handleSession(session), 0);
+});
