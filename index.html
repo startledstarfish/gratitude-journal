@@ -9,6 +9,21 @@
 <body>
   <h1>Gratitude Journal</h1>
 
+  <!-- Sign-in screen: shown only when signed out -->
+  <div id="login" hidden>
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input type="email" id="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="login-message" role="alert"></p>
+  </div>
+
+  <!-- The journal: shown only when signed in -->
+  <div id="app" hidden>
+
   <form id="entry-form">
     <input type="date" id="date" required>
 
@@ -51,9 +66,13 @@
   <div class="data-buttons">
   <button type="button" id="import-button">Import as CSV</button>
   <button type="button" id="export-button">Export as CSV</button>
+  <button type="button" id="sign-out-button">Sign out</button>
   <input type="file" id="csv-file" accept=".csv" hidden>
 </div>
 
+  </div><!-- end of #app -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <script src="script.js"></script>
 </body>
