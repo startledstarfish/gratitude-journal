@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gratitude Journal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Gratitude Journal</h1>
+
+  <form id="entry-form">
+    <input type="date" id="date" required>
+
+    <label for="text">I am grateful for...</label>
+    <textarea id="text" rows="5" required></textarea>
+
+    <button type="submit">Save entry</button>
+  </form>
+
+
+  <h2>Past entries</h2>
+  <div class="view-toggle">
+  <button type="button" id="calendar-button" class="active">Calendar</button>
+  <button type="button" id="list-button">List</button>
+  <button type="button" id="edit-button">Edit entries</button>
+</div>
+
+
+  <div id="calendar-view">
+    <div class="month-nav">
+      <button type="button" id="prev" aria-label="Previous month">‹</button>
+      <h3 id="month-title"></h3>
+      <button type="button" id="next" aria-label="Next month">›</button>
+    </div>
+    <div id="calendar"></div>
+    <h3 id="selected-title"></h3>
+    <ul id="entries"></ul>
+  </div>
+
+  <div id="list-view" hidden>
+    <ul id="all-entries"></ul>
+    <div class="pager">
+      <button type="button" id="newer">‹ Newer</button>
+      <span id="page-info"></span>
+      <button type="button" id="older">Older ›</button>
+    </div>
+  </div>
+
+  <!-- ...end of the list-view section... -->
+  <div class="data-buttons">
+  <button type="button" id="import-button">Import as CSV</button>
+  <button type="button" id="export-button">Export as CSV</button>
+  <input type="file" id="csv-file" accept=".csv" hidden>
+</div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+/* ===== DEFAULTS ===== */
+:root {
+  color-scheme: light dark;
+  --accent: #57755c;      /* main color: buttons, arrows, written days */
+  --accent-text: #f8ebeb; /* text on top of the accent color */
+  --background: #c8dada;  /* page color, empty days */
+  --background-shadow: #b7c7c7; 
+  --text: #161717;        /* text color */
+  --hover: #a9bcbc;     /* hover */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #435656;
+    --dark-accent-text: #1e1e1e;
+    --dark-background: #2f3636;
+    --dark-text: #f8ebeb;
+    --dark-hover: #5c7171;
+  }
+}
+
+/* ===== THE WHOLE PAGE ===== */
+body {
+  font-family: "Jazz LET", "Jazz LET", serif; /* your device's default font */
+  max-width: 600px;                   /* keeps lines from getting too wide */
+  margin: 2rem auto;                  /* space above and below; "auto" centers the page */
+  padding: 0 1rem;                    /* 0 top and bottom, a little space on the sides */
+  color: var(--text);                     /* text color (new) */
+  background-color: var(--background);          /* page color (new) */
+}
+
+/* ===== "I am grateful for" ===== */
+label[for="text"] {
+  font-size: 1.3rem;
+  margin-top: 1rem;  /* space above title */ 
+  font-weight: bold;
+  color: var(--text);
+}
+
+/* ===== "Date" label ===== */
+label[for="date"] {
+  font-size: 0.9rem;
+}
+
+/* ===== DATE PICKER ===== */
+#date {
+  align-self: flex-start;          /* stops it stretching full width */
+  color: var(--text);
+  background-color: var(--accent-text);
+  padding: 0.5rem;
+  border: 2px solid var(--accent-text);
+  border-radius: 8px;
+  accent-color: var(--accent); /* may tint parts of the popup */
+}
+
+/* ===== THE ENTRY FORM ===== */
+form {
+  display: flex;          /* lets you control how the items are arranged */
+  flex-direction: column; /* stacks them top to bottom */
+  gap: 0.5rem;            /* space between items */
+}
+
+/* ===== DATE BOX, TEXT BOX AND BUTTON ===== */
+input,
+textarea,
+button {
+  font: inherit;   /* use the same font as the rest of the page */
+  padding: 0.5rem; /* space inside each box */
+}
+
+#text {
+  border: none;
+  background-color: var(--background-shadow); /* shows where the box is */
+}
+
+#text:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent); /* subtle glow while typing */
+}
+
+/* ===== EACH PAST ENTRY ===== */
+li {
+  margin-bottom: 1rem;   /* space below each entry */
+  white-space: pre-wrap; /* keeps the line breaks you typed */
+}
+
+#entries,
+#all-entries {
+  list-style: none; /* removes the bullets */
+  padding-left: 0;  /* removes the space the bullets took up */
+}
+#all-entries strong {
+  list-style: none;
+  color: var(--accent); /* colors the date */
+  display: block;
+}
+
+/* ===== CALENDAR ===== */
+.month-nav { display: flex; justify-content: space-between; align-items: center; }
+
+#calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr); /* 7 equal columns, one per weekday */
+  gap: 4px;
+}
+.weekday { text-align: center; font-weight: bold; }
+.day { background: var(--background); color: var(--text); border: 2px solid transparent; border-radius: 6px; }
+.day.has-entry { background: var(--accent); color: var(--accent-text) } /* days you wrote */
+.day.selected { border-color: var(--text); }   /* day you clicked */
+
+
+
+/* ===== MONTH ARROWS ===== */
+.month-nav button {
+  color: var(--text);            /* arrow color */
+  background-color: var(--background); /* box behind the arrow */
+  font-size: 1.5rem;         /* arrow size */
+  border: none;     /* outline: thickness, style, color */
+  border-radius: 8px;        /* corner roundness */
+}
+
+/* When your mouse is over an arrow */
+.month-nav button:hover {
+  background-color: var(--hover);
+  color: #ffffff;
+}
+
+/* Lets the date box and text box follow the light/dark setting too */
+:root {
+  color-scheme: light dark;
+}
+
+
+/* delete button */
+.delete {
+  margin-left: 0.75rem;       /* space between the text and button */
+  padding: 0.25rem 0.5rem;    /* smaller than other buttons */
+  border-radius: 4px;
+  border-color: transparent;
+  font-size: 0.8rem;
+  background-color: #cd8480;  /* red, to signal caution */
+  color: var(--text);
+}
+
+/* ===== TABS ===== */
+.view-toggle {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid var(--accent, #6b8f71); /* line under the tabs */
+}
+
+.view-toggle button {
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-radius: 8px 8px 0 0; /* round the top corners only */
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.view-toggle button.active {
+  background: var(--accent, #6b8f71);
+  color: var(--accent-text, #ffffff);
+}
+
+#edit-button { margin-left: auto; } /* pushes Edit to the right */
+
+/* Delete buttons only show in edit mode */
+.delete { display: none; }
+.editing .delete { display: inline-block; }
+
+/* .view-toggle { display: flex; gap: 0.5rem; margin-bottom: 1rem; } */
+.pager { display: flex; justify-content: space-between; align-items: center; }
+.pager button:disabled { opacity: 0.4; cursor: default; }
+
+
+/* ===== IMPORT / EXPORT BUTTONS ===== */
+.data-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--background-shadow); /* dividing line */
+}
+
+.data-buttons button {
+  background-color: var(--background-shadow);
+  color: var(--text);
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.data-buttons button:hover {
+  filter: brightness(0.75);
+}
+
+/* ===== DARK MODE ===== */
+@media (prefers-color-scheme: dark) {
+  body {
+    color: var(--dark-text);
+    background-color: var(--dark-background);
+  }
+
+  label[for="text"] {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--dark-text);
+  }
+
+  #all-entries strong{
+    color: var(--dark-hover);
+  }
+
+  #text {
+  border: none;
+  background-color: var(--accent); /* shows where the box is */
+  }
+
+  #text:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--dark-hover); /* subtle glow while typing */
+  }
+
+  /* Calendar days */
+  
+  .day { background: var(--dark-background); color: var(--dark-text); }
+  .day.has-entry { background: var(--accent); color: var(--dark-text); }
+  .day.selected { border-color: var(--dark-text); }
+
+  /* Month arrows */
+  
+  .month-nav button {
+    background-color: var(--dark-background);
+    color: var(--dark-text);
+    border-color: var(--dark-text);
+  }
+
+  .month-nav button:hover {
+    background-color: var(--dark-hover);
+    color: var(--dark-accent-text);
+  }
+
+  #date {
+   color: var(--dark-text);
+   background-color: var(--dark-accent-text);
+   border-color: var(--dark-accent-text);
+  }
+
+  .delete {
+  margin-left: 0.75rem;       /* space between the text and button */
+  padding: 0.25rem 0.5rem;    /* smaller than other buttons */
+  border-radius: 4px;
+  border-color: transparent;
+  font-size: 0.8rem;
+  background-color: #b3453f;  /* red, to signal caution */
+  color: var(--dark-text);
+  }
+
+    .data-buttons {
+    border-top-color: var(--dark-hover);
+  }
+
+  .data-buttons button {
+    background-color: var(--dark-hover);
+    color: var(--dark-text);
+  }
+}
+
