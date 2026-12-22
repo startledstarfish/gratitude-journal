@@ -381,4 +381,8 @@ function handleSession(session) {
 // Runs when the page opens and whenever you sign in or out
 db.auth.onAuthStateChange((event, session) => {
   setTimeout(() => handleSession(session), 0);
+
+  if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
 });
